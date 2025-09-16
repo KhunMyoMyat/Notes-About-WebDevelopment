@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Post Ownership Check Explanation</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+        color: #333;
+        background-color: #f8f9fa;
+      }
+      .container {
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #2c3e50;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+      }
+      h2 {
+        color: #2980b9;
+        margin-top: 25px;
+      }
+      .code-block {
+        background-color: #f1f8ff;
+        padding: 15px;
+        border-left: 4px solid #3498db;
+        overflow-x: auto;
+        margin: 20px 0;
+        font-family: "Consolas", monospace;
+      }
+      .explanation {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+      }
+      .important {
+        background-color: #fff3cd;
+        padding: 15px;
+        border-left: 4px solid #ffc107;
+        margin: 15px 0;
+      }
+      .comparison {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+        flex-wrap: wrap;
+      }
+      .comparison-item {
+        flex: 1;
+        min-width: 300px;
+        margin: 10px;
+        padding: 15px;
+        background-color: #e8f4fc;
+        border-radius: 5px;
+      }
+      .flow {
+        background-color: #e8f4fc;
+        padding: 20px;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .step {
+        margin: 10px 0;
+        padding: 10px;
+        background-color: #d1ecf1;
+        border-radius: 5px;
+        border-left: 4px solid #17a2b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Post Ownership Check Explanation</h1>
+
+      <div class="code-block">
+        if (post.authorId !== req.session.userId) { return
+        res.status(403).json({ message: "This is not your post" }); }
+      </div>
+
+      <div class="explanation">
+        <h2>ဒီ Condition က ဘာကိုဆိုလိုတာလဲ?</h2>
+        <p>
+          ဒီ condition က post တစ်ခုကို edit လုပ်ဖို့ကြိုးစားတဲ့ user ဟာ ဒီ post
+          ရဲ့ တကယ့်ပိုင်ရှင်ဟုတ်မဟုတ် စစ်ဆေးတာဖြစ်ပါတယ်။
+        </p>
+
+        <div class="comparison">
+          <div class="comparison-item">
+            <h3>post.authorId</h3>
+            <p>Database ထဲမှာသိမ်းထားတဲ့ post ရဲ့ ရေးသားသူရဲ့ ID</p>
+          </div>
+          <div class="comparison-item">
+            <h3>req.session.userId</h3>
+            <p>လက်ရှိ login ဝင်ထားတဲ့ user ရဲ့ ID (session ထဲမှာသိမ်းထားတယ်)</p>
+          </div>
+        </div>
+
+        <p>
+          ဆိုလိုတာက "post ရဲ့ authorId နဲ့ လက်ရှိ login ဝင်ထားတဲ့ user ရဲ့ ID
+          <strong>မတူညီရင်</strong>" ဆိုတဲ့ အဓိပ္ပါယ်ဖြစ်ပါတယ်။
+        </p>
+      </div>
+
+      <div class="flow">
+        <h2>ဘယ်လို အလုပ်လုပ်လဲ?</h2>
+
+        <div class="step">
+          1. User က edit form ကိုဝင်ကြည့်တဲ့အခါ server က database ထဲက post data
+          ကိုယူတယ်
+        </div>
+
+        <div class="step">
+          2. Post data ထဲက authorId နဲ့ session ထဲက userId ကိုနှိုင်းယှဉ်တယ်
+        </div>
+
+        <div class="step">
+          3. မတူညီရင် user ကို 403 Forbidden error ပြန်ပို့တယ်
+        </div>
+
+        <div class="step">4. တူညီရင်သာ edit form ကို ပြပေးတယ်</div>
+      </div>
+
+      <div class="important">
+        <h2>ဘာကြောင့် ဒီကုဒ်ကိုသုံးရတာလဲ?</h2>
+        <p>ဒီကုဒ်ကိုသုံးရတဲ့ အကြောင်းရင်းများ:</p>
+        <ul>
+          <li>
+            <strong>Security</strong> - တစ်ယောက်ယောက်ရဲ့ post ကို ခွင့်မပြုဘဲ
+            edit လုပ်တာကိုကာကွယ်ဖို့
+          </li>
+          <li>
+            <strong>Authorization</strong> - User တစ်ယောက်ဟာ သူ့ကိုယ်ပိုင်
+            content ကိုသာ edit လုပ်ခွင့်ရှိကြောင်း သေချာစေဖို့
+          </li>
+          <li>
+            <strong>Data Privacy</strong> - User တွေရဲ့ data ကို ကာကွယ်ဖို့
+          </li>
+        </ul>
+      </div>
+
+      <div class="explanation">
+        <h2>ဥပမာ Scenario</h2>
+        <p>
+          User A (ID: 123) က User B (ID: 456) ရဲ့ post ကို edit
+          လုပ်ဖို့ကြိုးစားတဲ့အခါ:
+        </p>
+
+        <div class="code-block">
+          post.authorId = 456 // User B's ID <br />
+          req.session.userId = 123 // UserA's ID <br />
+          456 !== 123 // true - condition က true ဖြစ်သွားမယ် // ဒါကြောင့် 403
+          error ပြန်ပို့မယ်
+        </div>
+
+        <p>User က သူ့ကိုယ်ပိုင် post ကို edit လုပ်တဲ့အခါမှာသာ:</p>
+
+        <div class="code-block">
+          post.authorId = 123 // User A's ID <br />
+          req.session.userId = 123 // User A's ID <br />
+
+          123 !== 123 // false - condition က false ဖြစ်သွားမယ် <br />
+
+          // ဒါကြောင့် edit form ကို ပြပေးမယ်
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
